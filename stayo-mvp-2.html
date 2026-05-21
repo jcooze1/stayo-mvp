@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAYO — The Memory Layer for Premium Hospitality</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1B2838;--cream:#F5F0E8;--ww:#FAF8F4;--sand:#E8E0D4;--sl:#F0EBE2;--coral:#C4826E;--cb:#FDE8E4;--olive:#7A8B6F;--ob:#E8F0E8;--od:#5C6E52;--gold:#B8965A;--gb:#FFF8E8;--bd:#E0D8CC;--bl:#EDE8DF;--txt:#2C2C2C;--tm:#5A5A5A;--tl:#8B8B8B;--sh:0 2px 10px rgba(27,40,56,.06);--fd:'Cormorant Garamond',Georgia,serif;--fb:'DM Sans','Helvetica Neue',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fb);-webkit-font-smoothing:antialiased;background:var(--cream)}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+input::placeholder,textarea::placeholder{color:var(--tl)}
+.fd{font-family:var(--fd)}.fb{font-family:var(--fb)}
+.card{background:#FFF;border-radius:14px;padding:18px;border:1px solid var(--bl);box-shadow:var(--sh)}
+.card-h:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(27,40,56,.1)}
+.tag{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;font-family:var(--fb);text-transform:uppercase;display:inline-block;letter-spacing:.03em}
+.btn{border:none;border-radius:10px;font-family:var(--fb);font-weight:600;font-size:14px;cursor:pointer;padding:11px 22px;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.btn-p{background:var(--navy);color:#FFF}.btn-s{background:transparent;color:var(--navy);border:1.5px solid var(--navy)}
+.btn-g{background:transparent;color:#5C4A3A;padding:6px 14px;font-size:12px}
+.btn-sm{padding:6px 14px;font-size:12px}
+.av{border-radius:50%;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--fd);flex-shrink:0}
+.qr-btn{padding:9px 18px;border-radius:24px;font-size:13px;font-weight:600;font-family:var(--fb);cursor:pointer;border:1.5px solid var(--bd);background:#FFF;color:var(--navy);box-shadow:var(--sh);transition:all .15s}
+.qr-btn:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(27,40,56,.1)}
+.qr-btn.sel{background:var(--navy);color:#FFF;border-color:var(--navy)}
+.sug-btn{padding:7px 16px;border-radius:20px;font-size:12px;font-weight:600;font-family:var(--fb);cursor:pointer;background:var(--ww);color:var(--navy);border:1px solid var(--bd);transition:all .15s}
+.sug-btn:hover{background:var(--navy);color:#FFF;border-color:var(--navy)}
+.msg-b{background:#FFF;color:var(--txt);padding:11px 16px;border-radius:16px;border-top-left-radius:4px;max-width:74%;font-size:14px;line-height:1.55;box-shadow:var(--sh)}
+.msg-u{background:var(--navy);color:#FFF;padding:11px 16px;border-radius:16px;border-top-right-radius:4px;max-width:74%;font-size:14px;line-height:1.55}
+.bar{height:4px;border-radius:2px;background:var(--sand);width:100%;margin-top:10px}
+.bar-f{height:4px;border-radius:2px;transition:width .5s}
+.toggle{width:44px;height:24px;border-radius:12px;cursor:pointer;position:relative;flex-shrink:0;transition:background .2s}
+.toggle-d{width:20px;height:20px;border-radius:10px;background:#FFF;position:absolute;top:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.nav-b{width:42px;height:42px;border-radius:10px;border:none;color:#FFF;font-size:17px;cursor:pointer;background:transparent;transition:background .15s}
+.nav-b.on{background:rgba(255,255,255,.15)}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--olive);color:#FFF;padding:10px 24px;border-radius:12px;font-size:13px;font-weight:600;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,.15);animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .4s ease}
+.dot-pulse{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--sand);animation:dp 1s infinite}
+.dot-pulse:nth-child(2){animation-delay:.15s}.dot-pulse:nth-child(3){animation-delay:.3s}
+@keyframes dp{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.glow{animation:gl 1.5s ease}
+@keyframes gl{0%{border-color:var(--olive);box-shadow:0 0 0 3px var(--ob)}100%{border-color:var(--bl);box-shadow:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React;
+
+/* ═══ GUEST DATA ═══ */
+const GG=[
+{id:"g1",nm:"Dani Ocean",ini:"DO",rm:"201",ci:"Apr 12",co:"Apr 17",st:"in-stay",rd:85,
+pr:{room:["Cool 18–19°C","Feather-free pillows","Blackout curtains","White noise machine"],dining:["Vegetarian","Gluten-free","Dislikes raw fish"],spa:["Deep-tissue massage","Morning yoga"],service:["Minimal contact","Text only","English"],fb:["Extra towels","Sparkling water"]},
+ac:[{n:"Deep-Tissue Massage",d:"Thu",t:"3 PM",s:"confirmed"},{n:"Guided Morning Hike",d:"Fri",t:"9 AM",s:"confirmed"},{n:"Wine Tasting",d:"Sat",t:"5 PM",s:"pending"}],
+ob:[{t:"Feather-free pillows needed",s:"Guest",tp:"confirmed"},{t:"Cool room 18–19°C",s:"AI",tp:"predicted",cf:79},{t:"Memory foam preference",s:"AI",tp:"predicted",cf:72},{t:"Enjoys Bordeaux wines",s:"F&B Team",tp:"staff"},{t:"Prefers window slightly open",s:"Housekeeping",tp:"staff"}],
+tk:[{t:"Set room to 18°C",d:true},{t:"Place hypoallergenic pillows",d:true},{t:"Confirm Friday hike booking",d:false},{t:"Wine tasting Saturday 5 PM",d:false},{t:"Stock Bordeaux in minibar",d:false}],
+br:"Dani Ocean is a frequent luxury traveler who values quiet, low-key stays with minimal staff interaction. He prefers feather-free pillows, cool rooms at 18–19°C, and blackout curtains. He follows a vegetarian and gluten-free diet, dislikes raw fish, and enjoys Bordeaux wines. Communication should be via text message only. Early housekeeping preferred.",
+is:["Quiet environment with minimal staff interruption","Vegetarian, gluten-free; dislikes raw fish","Prefers text-based communication exclusively"],
+ad:["Room 201: feather-free pillows, temperature 18°C, blackout curtains","Vegetarian and gluten-free options for all meal reservations","Stock minibar with Bordeaux wine selection and sparkling water"]},
+
+{id:"g2",nm:"Grace Kim",ini:"GK",rm:"199",ci:"Apr 14",co:"Apr 17",st:"in-stay",rd:67,
+pr:{room:["Cool, no direct airflow","Natural light preferred","Plant decor","Minimalist setup"],dining:["Lactose intolerant","Extra salt preferred","Enjoys herbal tea"],spa:["Facial treatments","Minimalist aesthetic"],service:["Moderate interaction","English preferred"],fb:["Herbal tea selection"]},
+ac:[{n:"Botanical Watercolors",d:"Sat",t:"10 AM",s:"confirmed"},{n:"Spa Facial",d:"Sun",t:"2 PM",s:"pending"}],
+ob:[{t:"Cool room, avoid direct airflow",s:"Guest",tp:"confirmed"},{t:"Lactose intolerant",s:"Guest",tp:"confirmed"},{t:"Appreciates extra salt with meals",s:"Guest",tp:"confirmed"},{t:"UX Designer — appreciates thoughtful details",s:"Reservations",tp:"confirmed"}],
+tk:[{t:"Remove dairy from minibar",d:true},{t:"Extra salt service setup",d:false},{t:"Confirm spa facial Sunday",d:false},{t:"Add plants to room",d:false}],
+br:"Grace Kim is a UX Designer who values thoughtful, minimalist design in every detail. She prefers cool rooms without direct airflow and plenty of natural light. She is lactose intolerant and appreciates extra salt with her meals. Room should include plant decor and herbal tea.",
+is:["Cool room with no direct airflow and natural light","Lactose intolerant — zero dairy in all meals and minibar","UX Designer who notices and appreciates thoughtful details"],
+ad:["Room 199: cool temperature, redirect airflow vents, ensure natural light","Remove all dairy from minibar, prepare lactose-free dining options","Add live plants and herbal tea selection to room for minimalist aesthetic"]},
+
+{id:"g3",nm:"Elena Vasquez",ini:"EV",rm:"305",ci:"Apr 15",co:"Apr 20",st:"upcoming",rd:100,
+pr:{room:["Warm 22°C","Soft pillows","Blackout curtains","Quiet floor"],dining:["Strict vegan","Severe nut allergy","Enjoys citrus flavours"],spa:["Hot stone massage","Guided meditation","Aromatherapy"],service:["Privacy focused","Spanish preferred","DND until 11 AM"],fb:["Fresh orange juice","Coconut water"]},
+ac:[{n:"Hot Stone Treatment",d:"Sun",t:"11 AM",s:"confirmed"},{n:"Guided Meditation",d:"Mon",t:"7 AM",s:"confirmed"},{n:"Farm-to-Table Dinner",d:"Mon",t:"7:30 PM",s:"confirmed"}],
+ob:[{t:"Birthday on April 17",s:"Reservations",tp:"confirmed"},{t:"Previously stayed at sister property",s:"CRM",tp:"confirmed"}],
+tk:[{t:"Birthday amenity for Apr 17",d:true},{t:"Blackout curtains configured",d:true},{t:"Meditation cushion in room",d:true},{t:"Vegan menu confirmed with kitchen",d:true},{t:"Alert kitchen: severe nut allergy",d:true}],
+br:"Elena Vasquez is an architect arriving for a 5-night wellness retreat. She follows a strict vegan diet with a severe nut allergy requiring absolute zero tolerance across all departments. Her birthday falls on April 17th — a personalized amenity has been arranged. She values warm rooms, total privacy, and Spanish-language communication. She has stayed at a sister property before.",
+is:["Strict vegan with severe nut allergy — zero tolerance, all departments alerted","Birthday on April 17th — personalized amenity arranged for evening of the 16th","Privacy focused with DND until 11 AM — Spanish communication preferred"],
+ad:["Kitchen: nut allergy protocol activated, cross-contamination prevention confirmed","Deliver birthday amenity evening of April 16 with handwritten Spanish note","Enforce DND until 11 AM across housekeeping, F&B, and front desk"]},
+
+{id:"g4",nm:"James Whitfield",ini:"JW",rm:"412",ci:"Apr 16",co:"Apr 19",st:"upcoming",rd:33,
+pr:{room:["Cool 19°C","Firm pillows","Extra blanket","Newspaper at door"],dining:["No restrictions","Single malt whisky","Strong espresso"],spa:[],service:["High-touch formal","Address as Mr. Whitfield","Twice daily housekeeping"],fb:["Financial Times","Premium espresso"]},
+ac:[{n:"Wine & Cheese Pairing",d:"Sun",t:"4 PM",s:"pending"},{n:"Private Dining",d:"Mon",t:"8 PM",s:"pending"}],
+ob:[],
+tk:[{t:"Stock premium single malt selection",d:false},{t:"Prepare GM welcome note",d:false},{t:"Check late checkout availability",d:false},{t:"Financial Times daily delivery",d:false}],
+br:"James Whitfield is a Managing Director who expects formal, high-touch service throughout his stay. He enjoys single malt whisky and strong espresso. He prefers a cool room with firm pillows and requests the Financial Times at his door each morning. Always address as 'Mr. Whitfield' and maintain formal service protocols.",
+is:["Expects formal, high-touch service — address as 'Mr. Whitfield' always","Single malt whisky enthusiast and strong espresso — premium selections","Requests Financial Times daily at door, twice-daily housekeeping"],
+ad:["Brief all staff: formal address 'Mr. Whitfield' throughout stay","Stock minibar with premium single malt and set up Nespresso with strong pods","Arrange Financial Times delivery and GM personal welcome note at check-in"]},
+
+{id:"g5",nm:"Yuki Tanaka",ini:"YT",rm:"118",ci:"Apr 17",co:"Apr 22",st:"upcoming",rd:45,
+pr:{room:["Warm 23°C","Soft pillows","Natural materials","Tatami-style if possible"],dining:["Pescatarian","Matcha enthusiast","Enjoys omakase"],spa:["Onsen-style bath","Shiatsu massage"],service:["Japanese communication welcome","Artistic sensibility","Afternoon housekeeping only"],fb:["Ceremonial grade matcha","Sparkling water"]},
+ac:[{n:"Pottery Workshop",d:"Tue",t:"10 AM",s:"pending"},{n:"Sunset Kayaking",d:"Wed",t:"5:30 PM",s:"pending"},{n:"Chef's Omakase Dinner",d:"Thu",t:"7 PM",s:"pending"}],
+ob:[],
+tk:[{t:"Source ceremonial matcha for welcome",d:false},{t:"Curate art and design books for room",d:false},{t:"Research Japanese bath products",d:false}],
+br:"Yuki Tanaka is a Creative Director who values artistic, natural aesthetics in every detail of her stay. She follows a pescatarian diet and is a passionate ceremonial matcha enthusiast. Japanese-language communication is welcome and cultural sensitivity is deeply appreciated. She prefers warm rooms with natural materials and has requested a pottery workshop.",
+is:["Artistic and natural aesthetic in every room detail — natural materials preferred","Pescatarian diet, ceremonial matcha enthusiast, enjoys omakase dining","Japanese communication welcome — cultural sensitivity is important to her"],
+ad:["Prepare ceremonial grade matcha welcome amenity with proper preparation","Add art books, natural material touches, and if possible tatami elements to room","Source Japanese-style bath products and research shiatsu availability"]}
+];
+
+/* ═══ TESTIMONIALS FROM SURVEY ═══ */
+const TESTIMONIALS=[
+  {q:"I hate repeating my allergies every single time I check in. It's dangerous and frustrating.",p:"Survey respondent — frequent luxury traveler"},
+  {q:"If a hotel remembered my pillow preference without me asking, I'd never leave.",p:"Survey respondent — business traveler, 12+ stays/year"},
+  {q:"I'd absolutely use something like this. The idea of a preference passport is brilliant.",p:"Survey respondent — boutique hotel guest"},
+  {q:"Personalisation is why I pay premium prices. When it's missing, what am I paying for?",p:"Survey respondent — HNWI leisure traveler"},
+  {q:"Control over my own data would make me trust hotels more, not less.",p:"Survey respondent — privacy-conscious traveler"}
+];
+
+/* ═══ LANG ═══ */
+const LB=({lang,sL})=>(
+  <div style={{display:"flex",gap:2,background:"var(--sl)",borderRadius:8,padding:2}}>
+    {["EN","FR","ES","AR"].map(x=><button key={x} onClick={()=>sL(x.toLowerCase())} style={{padding:"5px 12px",borderRadius:6,border:"none",fontSize:11,fontWeight:700,fontFamily:"var(--fb)",background:lang===x.toLowerCase()?"#FFF":"transparent",color:lang===x.toLowerCase()?"var(--navy)":"var(--tl)",cursor:"pointer"}}>{x}</button>)}
+  </div>
+);
+
+/* ═══ AI CONCIERGE WITH REAL CLAUDE API ═══ */
+function Chat({onPP}) {
+  const cr=useRef(null);
+  const[msgs,sM]=useState([]);
+  const[inp,sI]=useState("");
+  const[prefs,sP]=useState([]);
+  const[showP,sSP]=useState(false);
+  const[typing,sTyp]=useState(false);
+  const[toast,sTo]=useState(null);
+  const[qr,sQ]=useState(["🛏️ Room setup","🍽️ Dining & diet","🧖 Spa & wellness","⚙️ Service style","✨ Surprise me"]);
+  const[tidx,sTi]=useState(0);
+
+  const scr=()=>setTimeout(()=>{if(cr.current)cr.current.scrollTop=cr.current.scrollHeight;},60);
+  const showT=(m)=>{sTo(m);setTimeout(()=>sTo(null),2200);};
+
+  const SYS_PROMPT=`You are the Stayo Concierge — a warm, professional AI assistant for luxury hotel guests. Your job is to capture guest preferences for their upcoming stay through natural conversation.
+
+RULES:
+- Be warm, concise, and hospitality-focused. Max 2-3 sentences per response.
+- After every guest message, extract any preferences and return them as JSON at the end of your message using this exact format: [PREF:{"title":"...","category":"...","value":"..."}]
+- Categories: ROOM & COMFORT, DINING & BEVERAGE, SPA & WELLNESS, SERVICE STYLE, EXPERIENCES, SPECIAL OCCASIONS
+- Always suggest 3-5 quick reply options the guest can tap, formatted as: [QR:option1|option2|option3]
+- If the guest says they're done, respond warmly and include [DONE] at the end
+- Never mention you're an AI or that you're extracting data. Just be a helpful concierge.
+- Ask follow-up questions to go deeper on preferences (e.g., if they say "vegetarian", ask about specific dislikes or favorites)
+- Remember context from earlier in the conversation`;
+
+  const callAI = async (userMsg) => {
+    sTyp(true); scr();
+    try {
+      const history = msgs.map(m => ({
+        role: m.f === "u" ? "user" : "assistant",
+        content: m.x
+      }));
+      history.push({ role: "user", content: userMsg });
+
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: SYS_PROMPT,
+          messages: history
+        })
+      });
+      const data = await res.json();
+      const raw = data.content?.[0]?.text || "I'd love to help — what preferences matter most for your stay?";
+
+      // Extract preferences
+      const prefMatches = raw.match(/\[PREF:(\{[^}]+\})\]/g);
+      if (prefMatches) {
+        prefMatches.forEach(m => {
+          try {
+            const obj = JSON.parse(m.replace("[PREF:", "").replace("]", ""));
+            sP(p => [{ ti: obj.title, ca: obj.category, va: obj.value, ts: "Just now" }, ...p]);
+            sSP(true);
+            showT("✓ Saved: " + obj.title);
+          } catch(e) {}
+        });
+      }
+
+      // Extract quick replies
+      const qrMatch = raw.match(/\[QR:([^\]]+)\]/);
+      if (qrMatch) {
+        sQ(qrMatch[1].split("|").map(s => s.trim()));
+      } else {
+        sQ(["Tell me more", "Something else", "I'm all done"]);
+      }
+
+      // Check if done
+      if (raw.includes("[DONE]")) {
+        setTimeout(() => onPP(), 2000);
+      }
+
+      // Clean display text
+      const clean = raw.replace(/\[PREF:\{[^}]+\}\]/g, "").replace(/\[QR:[^\]]+\]/g, "").replace(/\[DONE\]/g, "").trim();
+      sTyp(false);
+      sM(p => [...p, { f: "b", x: clean }]);
+      scr();
+    } catch (e) {
+      sTyp(false);
+      // Fallback to smart scripted response
+      const fallbacks = [
+        "I'd love to know more! What matters most — your room setup, dining needs, or wellness preferences?",
+        "Great choice! Let me note that down. Anything else you'd like to add?",
+        "Perfect — I've captured that. What other preferences should I know about for your stay?",
+        "Noted! Would you like to set up anything else — room comfort, spa treatments, or dietary needs?"
+      ];
+      const fb = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+      sM(p => [...p, { f: "b", x: fb }]);
+      sQ(["🛏️ Room setup", "🍽️ Dining & diet", "🧖 Spa & wellness", "I'm all done"]);
+
+      // Still extract and save preference from user input
+      const cat = categorize(inp || userMsg);
+      sP(p => [{ ti: cat.t, ca: cat.c, va: userMsg, ts: "Just now" }, ...p]);
+      sSP(true);
+      showT("✓ Saved: " + cat.t);
+      scr();
+    }
+  };
+
+  function categorize(t) {
+    const l = (t||"").toLowerCase();
+    if (/room|temp|pillow|bed|curtain|towel|quiet|noise|fan|floor|blanket|dark|light|window/.test(l)) return { t: "Room preference", c: "ROOM & COMFORT" };
+    if (/food|eat|diet|vegan|veget|allerg|gluten|nut|dairy|cuisine|coffee|tea|wine|water|drink|fish|meal|breakfast/.test(l)) return { t: "Dining preference", c: "DINING & BEVERAGE" };
+    if (/spa|massage|yoga|meditat|sauna|facial|wellness|bath|relax/.test(l)) return { t: "Wellness", c: "SPA & WELLNESS" };
+    if (/clean|housekeep|service|privacy|disturb|text|phone|contact|language|formal|check/.test(l)) return { t: "Service", c: "SERVICE STYLE" };
+    if (/hike|activity|tour|kayak|bike|swim|gym|art|cook|pottery/.test(l)) return { t: "Activity", c: "EXPERIENCES" };
+    if (/birthday|anniversary|special|celebration/.test(l)) return { t: "Special occasion", c: "SPECIAL OCCASIONS" };
+    return { t: "Preference", c: "GENERAL" };
+  }
+
+  useEffect(() => {
+    sM([{ f: "b", x: "Welcome! I'm your personal concierge. I'll help capture everything that matters for your stay — room comfort, dining, wellness, whatever makes your visit perfect. What would you like to start with?" }]);
+  }, []);
+
+  const tap = (r) => { sQ([]); sM(p => [...p, { f: "u", x: r }]); scr(); callAI(r); };
+  const send = () => { if (!inp.trim()) return; const t = inp; sI(""); sQ([]); sM(p => [...p, { f: "u", x: t }]); scr(); callAI(t); };
+
+  return (
+    <div style={{display:"flex",height:"calc(100vh - 52px)",background:"var(--cream)",position:"relative"}}>
+      {toast && <div className="toast">{toast}</div>}
+      <div style={{flex:1,display:"flex",flexDirection:"column",maxWidth:720,margin:"0 auto",padding:"12px 20px"}}>
+        {/* Header */}
+        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:12,paddingBottom:10,borderBottom:"1px solid var(--bl)"}}>
+          <div style={{width:38,height:38,borderRadius:19,background:"var(--navy)",display:"flex",alignItems:"center",justifyContent:"center",color:"#FFF",fontSize:15}}>✦</div>
+          <h2 className="fd" style={{fontSize:22,fontWeight:600,color:"var(--txt)",margin:0,flex:1}}>Stayo Concierge</h2>
+          <span className="tag" style={{background:"var(--cb)",color:"var(--coral)"}}>LIVE</span>
+          <button onClick={()=>sSP(!showP)} style={{background:showP?"var(--cb)":"transparent",border:"1.5px solid var(--coral)",borderRadius:20,padding:"5px 14px",cursor:"pointer",fontFamily:"var(--fb)",fontSize:12,fontWeight:700,color:"var(--coral)",transition:"all .15s"}}>♥ {prefs.length}</button>
+        </div>
+
+        {/* Messages */}
+        <div ref={cr} style={{flex:1,overflowY:"auto",paddingRight:4}}>
+          {msgs.map((m, i) => (
+            <div key={i} className="fade-up" style={{display:"flex",justifyContent:m.f==="u"?"flex-end":"flex-start",marginBottom:12}}>
+              {m.f==="b" && <div style={{width:32,height:32,borderRadius:16,background:"var(--navy)",color:"#FFF",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,marginRight:10,flexShrink:0,marginTop:2}}>✦</div>}
+              <div className={m.f==="u"?"msg-u":"msg-b"}>{m.x}</div>
+            </div>
+          ))}
+          {typing && (
+            <div className="fade-up" style={{display:"flex",gap:8,marginBottom:12}}>
+              <div style={{width:32,height:32,borderRadius:16,background:"var(--navy)",color:"#FFF",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12}}>✦</div>
+              <div className="msg-b" style={{display:"flex",gap:6,padding:"16px 20px"}}><span className="dot-pulse"/><span className="dot-pulse"/><span className="dot-pulse"/></div>
+            </div>
+          )}
+          {qr.length > 0 && !typing && (
+            <div className="fade-up" style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:4,marginBottom:10,paddingLeft:42}}>
+              {qr.map((r, i) => <button key={i} onClick={() => tap(r)} className="qr-btn">{r}</button>)}
+            </div>
+          )}
+        </div>
+
+        {/* Testimonial ticker */}
+        <div style={{background:"var(--ww)",borderRadius:10,padding:"10px 16px",marginBottom:10,borderLeft:"3px solid var(--coral)"}}>
+          <p style={{fontSize:12,color:"var(--tm)",fontStyle:"italic",margin:0,lineHeight:1.5}}>"{TESTIMONIALS[tidx].q}"</p>
+          <p style={{fontSize:10,color:"var(--tl)",margin:"4px 0 0",fontWeight:600}}>— {TESTIMONIALS[tidx].p}</p>
+        </div>
+
+        {/* Input */}
+        <div style={{borderTop:"1px solid var(--bl)",paddingTop:12}}>
+          <div style={{display:"flex",gap:8,marginBottom:10}}>
+            <input value={inp} onChange={e=>sI(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")send();}} placeholder="Type anything — room, food, spa, activities..." style={{flex:1,border:"1px solid var(--bd)",borderRadius:24,padding:"12px 20px",fontFamily:"var(--fb)",fontSize:14,outline:"none"}}/>
+            <button onClick={send} style={{width:44,height:44,borderRadius:22,background:inp.trim()?"var(--navy)":"var(--sand)",color:"#FFF",border:"none",cursor:"pointer",fontSize:16,flexShrink:0,transition:"background .15s"}}>➤</button>
+          </div>
+          <button onClick={onPP} className="btn btn-p" style={{width:"100%",justifyContent:"center",borderRadius:24,background:"var(--txt)",padding:"14px 24px"}}>Continue to Passport →</button>
+        </div>
+      </div>
+
+      {/* Preferences Panel */}
+      {showP && (
+        <div style={{width:360,background:"#FFF",borderLeft:"1px solid var(--bl)",padding:"20px 22px",overflowY:"auto"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+            <div><p style={{fontSize:10,fontWeight:700,letterSpacing:".12em",color:"var(--tl)",textTransform:"uppercase",margin:0}}>♥ PREFERENCES CAPTURED</p><p style={{fontSize:14,color:"var(--tm)",margin:"4px 0 0",fontWeight:600}}>{prefs.length} saved</p></div>
+            <button onClick={()=>sSP(false)} style={{background:"none",border:"none",cursor:"pointer",fontSize:20,color:"var(--tl)"}}>✕</button>
+          </div>
+          {prefs.length===0 && <p style={{fontSize:13,color:"var(--tl)",textAlign:"center",padding:"40px 0"}}>Your preferences will appear here as you chat with the concierge.</p>}
+          {prefs.map((p,i) => (
+            <div key={i} className={"card" + (i===0 ? " glow" : "")} style={{marginBottom:10}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+                <span style={{fontSize:14,fontWeight:700,color:"var(--txt)"}}>{p.ti}</span>
+                <span className="tag" style={{background:"var(--sand)",color:"#5C4A3A"}}>{p.ca}</span>
+              </div>
+              <p style={{fontSize:13,color:"var(--tm)",margin:0,lineHeight:1.5}}>{p.va}</p>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:8}}>
+                <span style={{fontSize:10,color:i===0?"var(--olive)":"var(--tl)",fontWeight:600}}>{i===0?"Just now":p.ts}</span>
+                <div style={{display:"flex",gap:4}}><button style={{background:"none",border:"none",cursor:"pointer",fontSize:13,color:"var(--tl)"}}>✏️</button><button style={{background:"none",border:"none",cursor:"pointer",fontSize:13,color:"var(--tl)"}}>🗑</button></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══ CLAIM BOOKING ═══ */
+function ClaimPage({onGo}) {
+  return (
+    <div style={{minHeight:"100vh",background:"var(--cream)",padding:"60px 24px"}}>
+      <div style={{maxWidth:700,margin:"0 auto"}}>
+        <div className="card fade-up" style={{background:"linear-gradient(135deg, var(--cream), var(--ww))",marginBottom:24,padding:"36px 40px"}}>
+          <p style={{fontSize:11,fontWeight:700,color:"var(--tl)",textTransform:"uppercase",letterSpacing:".15em",margin:"0 0 10px"}}>CLAIM BOOKING</p>
+          <h1 className="fd" style={{fontSize:34,fontWeight:600,margin:"0 0 8px"}}>Activate your Stayo passport</h1>
+          <p style={{fontSize:15,color:"var(--tm)",margin:0,lineHeight:1.6}}>Use your booking code to link the stay to your preference profile. Your data stays yours — always.</p>
+        </div>
+        <div className="card fade-up" style={{padding:"36px 40px",animationDelay:".1s"}}>
+          <div style={{display:"flex",gap:8,marginBottom:30}}>
+            <button style={{padding:"10px 22px",borderRadius:22,border:"none",background:"var(--navy)",color:"#FFF",fontFamily:"var(--fb)",fontSize:13,fontWeight:600,cursor:"pointer"}}>Sign in</button>
+            <button style={{padding:"10px 22px",borderRadius:22,border:"none",background:"var(--sl)",fontFamily:"var(--fb)",fontSize:13,fontWeight:600,cursor:"pointer"}}>Create account</button>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:22}}>
+            <div><label style={{fontSize:12,fontWeight:600,display:"block",marginBottom:8}}>Booking code</label><input defaultValue="#2E3LB" style={{width:"100%",border:"1px solid var(--bd)",borderRadius:10,padding:"13px 16px",fontFamily:"var(--fb)",fontSize:14,outline:"none",background:"var(--ww)",boxSizing:"border-box"}}/></div>
+            <div><label style={{fontSize:12,fontWeight:600,display:"block",marginBottom:8}}>Email</label><input defaultValue="guest@stayo.com" style={{width:"100%",border:"1px solid var(--bd)",borderRadius:10,padding:"13px 16px",fontFamily:"var(--fb)",fontSize:14,outline:"none",background:"var(--ww)",boxSizing:"border-box"}}/></div>
+          </div>
+          <div style={{marginBottom:30}}><label style={{fontSize:12,fontWeight:600,display:"block",marginBottom:8}}>Password</label><input type="password" defaultValue="password123" style={{maxWidth:340,width:"100%",border:"1px solid var(--bd)",borderRadius:10,padding:"13px 16px",fontFamily:"var(--fb)",fontSize:14,outline:"none",background:"var(--ww)",boxSizing:"border-box"}}/></div>
+          <div style={{display:"flex",gap:12}}>
+            <button onClick={onGo} className="btn btn-p">Sign in & link</button>
+            <button onClick={onGo} className="btn btn-s">Continue as guest</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══ PASSPORT WITH QR ═══ */
+function PassportPage({onDone}) {
+  const[tg,sTg]=useState([true,true,true]);
+  return (
+    <div style={{minHeight:"100vh",background:"var(--cream)",padding:"40px 24px"}}>
+      <div style={{maxWidth:560,margin:"0 auto"}}>
+        <div className="card fade-up" style={{background:"linear-gradient(135deg,var(--navy),#243447)",padding:"44px 40px",textAlign:"center",marginBottom:24,color:"#FFF",borderRadius:22}}>
+          <span className="fd" style={{fontSize:30,fontWeight:700,letterSpacing:".18em"}}>STAYO</span>
+          <h2 className="fd" style={{fontSize:28,fontWeight:600,margin:"18px 0 6px"}}>Your Stayo Passport</h2>
+          <p style={{fontSize:14,opacity:.7,margin:"0 0 28px"}}>Stayo ID: STYO-481920</p>
+          <div style={{background:"#FFF",borderRadius:18,padding:28,display:"inline-block",marginBottom:18}}>
+            <div style={{width:130,height:130,background:"repeating-conic-gradient(var(--navy) 0% 25%, #FFF 0% 50%) 0 0 / 10px 10px",borderRadius:4}}/>
+          </div>
+          <p style={{fontSize:13,opacity:.5}}>Scan at any Stayo partner property to activate your profile</p>
+        </div>
+
+        <div className="card fade-up" style={{padding:"30px 34px",marginBottom:22,animationDelay:".1s"}}>
+          <h3 className="fd" style={{fontSize:21,fontWeight:600,margin:"0 0 18px"}}>Sharing controls</h3>
+          {[{ti:"Keep preferences active after checkout",su:"Your preferences persist so future stays build on the same profile."},{ti:"Share preferences with future Stayo hotels",su:"Allow new Stayo properties to access your profile during stays."},{ti:"Allow past stays to remain visible",su:"Keep previous stay data available inside your passport timeline."}].map((item,i)=>(
+            <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"18px 0",borderBottom:i<2?"1px solid var(--bl)":"none"}}>
+              <div style={{flex:1,marginRight:16}}>
+                <div style={{fontSize:14,fontWeight:600}}>{item.ti}</div>
+                <div style={{fontSize:12,color:"var(--tl)",marginTop:3}}>{item.su}</div>
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <span className="tag" style={{background:"var(--ob)",color:"var(--od)"}}>{tg[i]?"ENABLED":"DISABLED"}</span>
+                <div className="toggle" style={{background:tg[i]?"var(--olive)":"var(--sand)"}} onClick={()=>{const n=[...tg];n[i]=!n[i];sTg(n);}}>
+                  <div className="toggle-d" style={{left:tg[i]?22:2}}/>
+                </div>
+              </div>
+            </div>
+          ))}
+          {tg.every(x=>x) && <div style={{marginTop:14,background:"var(--ob)",borderRadius:10,padding:"10px 16px"}}><p style={{fontSize:13,color:"var(--od)",fontWeight:600,margin:0}}>✓ Sharing controls updated. All preferences portable.</p></div>}
+        </div>
+
+        <button onClick={onDone} className="btn btn-p" style={{width:"100%",justifyContent:"center",borderRadius:12}}>Done</button>
+        <p style={{fontSize:11,color:"var(--tl)",textAlign:"center",marginTop:16}}>Powered by Stayo · Your data, your control</p>
+      </div>
+    </div>
+  );
+}
+
+/* ═══ HOTEL: GUEST PROFILE ═══ */
+function GuestProfile({g,onB}) {
+  const[obs,sO]=useState("");
+  const[lO,sLO]=useState(g.ob);
+  const[tasks,sT]=useState(g.tk);
+  const[tab,sTb]=useState("brief");
+  const[showTk,sSTk]=useState(false);
+  const pn=tasks.filter(x=>!x.d).length;
+  const tabs=[{id:"brief",ic:"☆",l:"Brief"},{id:"room",ic:"🛏",l:"Room"},{id:"dining",ic:"🍽",l:"Dining"},{id:"spa",ic:"🧖",l:"Spa"},{id:"service",ic:"⚙",l:"Service"},{id:"acts",ic:"📅",l:"Activities"}];
+  const pm={room:g.pr.room,dining:g.pr.dining,spa:g.pr.spa,service:g.pr.service};
+  const so=lO.filter(o=>o.tp!=="confirmed");
+  const tl={room:"Room & Comfort",dining:"Dining & Beverage",spa:"Spa & Wellness",service:"Service Style"};
+
+  return (
+    <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+      <div style={{padding:"16px 24px",borderBottom:"1px solid var(--bl)",background:"#FFF",display:"flex",alignItems:"center",gap:14}}>
+        <button onClick={onB} style={{background:"none",border:"none",cursor:"pointer",fontSize:22,color:"var(--tm)",padding:4}}>←</button>
+        <div className="av" style={{width:52,height:52,fontSize:19,background:g.st==="in-stay"?"var(--olive)":g.rd===100?"var(--navy)":"var(--coral)"}}>{g.ini}</div>
+        <div style={{flex:1}}>
+          <h2 className="fd" style={{fontSize:26,fontWeight:600,margin:0}}>{g.nm}</h2>
+          <span style={{fontSize:12,color:"var(--tl)"}}>{g.ci} to {g.co} · Room {g.rm}</span>
+        </div>
+        <button onClick={()=>sSTk(!showTk)} className="btn btn-s btn-sm">📋 {pn>0?pn+" pending":"All done"}</button>
+      </div>
+
+      <div style={{display:"flex",flex:1,overflow:"hidden"}}>
+        <div style={{flex:1,overflowY:"auto",padding:"22px 26px",background:"var(--cream)"}}>
+          {/* Quick Obs */}
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+            <p style={{fontSize:10,fontWeight:700,color:"var(--tl)",textTransform:"uppercase",letterSpacing:".1em",margin:0}}>QUICK OBSERVATION</p>
+            <p style={{fontSize:11,color:"var(--tl)",margin:0}}>Uses AI categorization and consolidation.</p>
+          </div>
+          <div style={{display:"flex",gap:8,marginBottom:22}}>
+            <textarea value={obs} onChange={e=>sO(e.target.value)} placeholder="Enter an observation..." rows={2} style={{flex:1,border:"1px solid var(--bd)",borderRadius:10,padding:"12px 14px",fontFamily:"var(--fb)",fontSize:13,outline:"none",resize:"none"}}/>
+            <button onClick={()=>{if(!obs.trim())return;sLO(p=>[...p,{t:obs,s:"Staff",tp:"staff"}]);sO("");}} style={{width:46,height:46,borderRadius:23,background:"var(--navy)",color:"#FFF",border:"none",cursor:"pointer",fontSize:17,flexShrink:0,alignSelf:"flex-end"}}>➤</button>
+          </div>
+
+          {/* Tabs */}
+          <div style={{background:"var(--sl)",borderRadius:14,padding:4,display:"flex",gap:3,marginBottom:22}}>
+            {tabs.map(tb=><button key={tb.id} onClick={()=>sTb(tb.id)} style={{flex:1,padding:"10px 4px",borderRadius:10,border:"none",fontSize:15,background:tab===tb.id?"#FFF":"transparent",cursor:"pointer",boxShadow:tab===tb.id?"var(--sh)":"none",transition:"all .15s"}} title={tb.l}>{tb.ic}</button>)}
+          </div>
+
+          {/* BRIEF TAB */}
+          {tab==="brief" && (
+            <div>
+              <div className="card" style={{background:"var(--navy)",color:"#FFF",padding:"26px 30px",marginBottom:22,borderRadius:18}}>
+                <p style={{fontSize:10,fontWeight:700,opacity:.6,textTransform:"uppercase",letterSpacing:".14em",margin:0}}>STAYO INTELLIGENCE</p>
+                <h3 className="fd" style={{fontSize:24,fontWeight:600,margin:"6px 0 0"}}>☆ Guest Brief</h3>
+              </div>
+              <p style={{fontSize:15,lineHeight:1.8,margin:"0 0 26px",color:"var(--txt)"}}>{g.br}</p>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:18}}>
+                <div className="card" style={{padding:22}}>
+                  <p style={{fontSize:10,fontWeight:700,color:"var(--tl)",textTransform:"uppercase",letterSpacing:".1em",margin:"0 0 14px"}}>KEY INSIGHTS</p>
+                  {g.is.map((x,i)=><div key={i} style={{display:"flex",gap:12,marginBottom:12}}>
+                    <div style={{width:24,height:24,borderRadius:12,background:"var(--sand)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:"#5C4A3A",flexShrink:0}}>{i+1}</div>
+                    <p style={{fontSize:13,margin:0,lineHeight:1.55}}>{x}</p>
+                  </div>)}
+                </div>
+                <div className="card" style={{padding:22,background:"var(--cb)",border:"1px solid var(--coral)"}}>
+                  <p style={{fontSize:10,fontWeight:700,color:"var(--coral)",textTransform:"uppercase",letterSpacing:".1em",margin:"0 0 14px"}}>ACTIONABLE ADVICE</p>
+                  {g.ad.map((a,i)=><div key={i} style={{background:"#FFF",borderRadius:10,padding:"11px 14px",marginBottom:9,fontSize:13,lineHeight:1.55,border:"1px solid var(--bl)"}}>{a}</div>)}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* PREFERENCE TABS */}
+          {["room","dining","spa","service"].includes(tab) && (
+            <div>
+              <h3 className="fd" style={{fontSize:22,fontWeight:600,margin:"0 0 18px"}}>{tl[tab]}</h3>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:22}}>
+                <div>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}><h4 className="fd" style={{fontSize:17,fontWeight:600,margin:0}}>Guest Provided</h4><span className="tag" style={{background:"var(--sand)",color:"#5C4A3A"}}>{(pm[tab]||[]).length} entries</span></div>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                    {(pm[tab]||[]).map((p,i)=><div key={i} className="card" style={{padding:14}}><span style={{fontSize:13,fontWeight:600}}>{p}</span></div>)}
+                  </div>
+                </div>
+                <div>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}><h4 className="fd" style={{fontSize:17,fontWeight:600,margin:0}}>Staff Observed</h4><span className="tag" style={{background:"var(--cb)",color:"var(--coral)"}}>{so.length} entries</span></div>
+                  {so.length===0 ? <div className="card"><p style={{color:"var(--tl)",fontSize:13,textAlign:"center"}}>No hotel-entered preferences in this category yet.</p></div> :
+                  so.map((o,i)=><div key={i} className="card" style={{padding:14,marginBottom:9,background:o.tp==="predicted"?"var(--sl)":"#FFF"}}>
+                    <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                      <span style={{fontSize:13,fontWeight:700}}>{o.t}</span>
+                      {o.tp==="predicted" && <span className="tag" style={{background:"var(--sl)",color:"#5C4A3A",border:"1px dashed var(--coral)"}}>PREDICTED</span>}
+                    </div>
+                    {o.cf && <p style={{fontSize:11,color:"var(--tl)",margin:"3px 0 8px"}}>Confidence {o.cf}%</p>}
+                    {o.tp==="predicted" && <div style={{display:"flex",gap:6}}>
+                      <button style={{width:28,height:28,borderRadius:14,border:"1.5px solid var(--olive)",background:"transparent",color:"var(--olive)",cursor:"pointer",fontSize:13}}>✓</button>
+                      <button style={{width:28,height:28,borderRadius:14,border:"1.5px solid var(--coral)",background:"transparent",color:"var(--coral)",cursor:"pointer",fontSize:13}}>✕</button>
+                    </div>}
+                    {o.tp==="staff" && <p style={{fontSize:11,color:"var(--tl)",marginTop:5}}>— {o.s}</p>}
+                  </div>)}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ACTIVITIES TAB */}
+          {tab==="acts" && (
+            <div>
+              <h3 className="fd" style={{fontSize:22,fontWeight:600,margin:"0 0 18px"}}>Activities & Requests</h3>
+              {g.ac.map((a,i)=><div key={i} className="card" style={{marginBottom:10}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <div><div style={{fontSize:15,fontWeight:600}}>{a.n}</div><div style={{fontSize:12,color:"var(--tl)"}}>{a.d} · {a.t}</div></div>
+                  <span className="tag" style={{background:a.s==="confirmed"?"var(--ob)":"var(--gb)",color:a.s==="confirmed"?"var(--olive)":"var(--gold)"}}>{a.s}</span>
+                </div>
+              </div>)}
+            </div>
+          )}
+        </div>
+
+        {/* TASKS PANEL */}
+        {showTk && (
+          <div style={{width:300,background:"#FFF",borderLeft:"1px solid var(--bl)",padding:"18px 20px",overflowY:"auto"}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:16}}>
+              <div><p style={{fontSize:10,fontWeight:700,color:"var(--tl)",textTransform:"uppercase",letterSpacing:".1em",margin:0}}>CONCIERGE TASKS</p><p style={{fontSize:12,color:"var(--tm)",margin:"3px 0 0"}}>{tasks.length} total · {pn} pending</p></div>
+              <button onClick={()=>sSTk(false)} style={{background:"none",border:"none",cursor:"pointer",fontSize:18,color:"var(--tl)"}}>✕</button>
+            </div>
+            {tasks.map((tk,i)=><div key={i} onClick={()=>{const u=[...tasks];u[i]={...u[i],d:!u[i].d};sT(u);}} style={{display:"flex",alignItems:"flex-start",gap:10,padding:"13px 0",borderBottom:"1px solid var(--bl)",cursor:"pointer"}}>
+              <div style={{width:22,height:22,borderRadius:6,border:"2px solid "+(tk.d?"var(--olive)":"var(--bd)"),background:tk.d?"var(--olive)":"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",color:"#FFF",fontSize:12,marginTop:1}}>{tk.d&&"✓"}</div>
+              <span style={{fontSize:13,fontWeight:600,color:tk.d?"var(--tl)":"var(--txt)",textDecoration:tk.d?"line-through":"none"}}>{tk.t}</span>
+            </div>)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ═══ HOTEL DASHBOARD ═══ */
+function HotelDash({onSw,lang,sL}) {
+  const[view,sV]=useState("home");
+  const[sel,sS]=useState(null);
+  const[flt,sF]=useState("all");
+  const[srch,sSr]=useState("");
+  const fl=GG.filter(g=>{if(srch&&!g.nm.toLowerCase().includes(srch.toLowerCase())&&!g.rm.includes(srch))return false;if(flt==="linked"&&g.rd<50)return false;if(flt==="unlinked"&&g.rd>=50)return false;return true;});
+
+  return (
+    <div style={{display:"flex",height:"100vh",background:"var(--cream)",overflow:"hidden"}}>
+      {/* Sidebar */}
+      <div style={{width:62,background:"var(--navy)",display:"flex",flexDirection:"column",alignItems:"center",paddingTop:18,gap:6,borderRadius:"0 20px 20px 0",flexShrink:0}}>
+        <div style={{marginBottom:18}}><span className="fd" style={{fontSize:10,fontWeight:700,letterSpacing:".18em",color:"#FFF"}}>STAYO</span></div>
+        {[{id:"home",ic:"🏠"},{id:"arr",ic:"⏱"},{id:"list",ic:"☰"}].map(x=><button key={x.id} onClick={()=>{sV(x.id);sS(null);}} className={"nav-b"+(view===x.id?" on":"")}>{x.ic}</button>)}
+        <div style={{flex:1}}/>
+        <div style={{marginBottom:18}}><div className="av" style={{width:36,height:36,fontSize:13,background:"var(--coral)"}}>S</div></div>
+      </div>
+
+      <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+        {/* Top bar */}
+        <div style={{background:"#FFF",borderBottom:"1px solid var(--bl)",padding:"11px 26px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div style={{display:"flex",alignItems:"center",gap:12}}>
+            <span className="fd" style={{fontSize:17,fontWeight:700,letterSpacing:".18em",color:"var(--navy)"}}>STAYO</span>
+            <span style={{fontSize:12,color:"var(--tl)"}}>Hotel Dashboard</span>
+          </div>
+          <div style={{display:"flex",gap:14,alignItems:"center"}}>
+            <LB lang={lang} sL={sL}/>
+            <button onClick={onSw} className="btn btn-g">Guest View →</button>
+          </div>
+        </div>
+
+        {sel ? <GuestProfile g={sel} onB={()=>sS(null)}/> :
+        <div style={{flex:1,overflowY:"auto",padding:"26px 30px"}}>
+
+          {/* HOME */}
+          {view==="home" && (
+            <div>
+              <h1 className="fd" style={{fontSize:30,fontWeight:600,margin:"0 0 4px"}}>Dashboard</h1>
+              <p style={{fontSize:12,color:"var(--tl)",margin:"0 0 26px"}}>{new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</p>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:14,marginBottom:30}}>
+                {[{l:"Arriving",v:GG.filter(g=>g.st==="upcoming").length,c:"var(--coral)"},{l:"In-Stay",v:GG.filter(g=>g.st==="in-stay").length,c:"var(--olive)"},{l:"Avg Completion",v:"87%",c:"var(--navy)"},{l:"Pending Tasks",v:GG.reduce((s,g)=>s+g.tk.filter(x=>!x.d).length,0),c:"var(--gold)"}].map((s,i)=>
+                  <div key={i} className="card"><div style={{fontSize:11,color:"var(--tl)",marginBottom:6}}>{s.l}</div><div className="fd" style={{fontSize:32,fontWeight:700,color:s.c}}>{s.v}</div></div>
+                )}
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+                <h2 className="fd" style={{fontSize:21,fontWeight:600,margin:0}}>All Guests</h2>
+                <span className="tag" style={{background:"var(--navy)",color:"#FFF"}}>{GG.length} GUESTS</span>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+                {GG.map(g=><div key={g.id} className="card card-h" style={{padding:18,cursor:"pointer",transition:"all .2s"}} onClick={()=>sS(g)}>
+                  <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:12}}>
+                    <div className="av" style={{width:44,height:44,fontSize:16,background:g.st==="in-stay"?"var(--olive)":g.rd===100?"var(--navy)":"var(--coral)"}}>{g.ini}</div>
+                    <div style={{flex:1}}><div style={{fontSize:15,fontWeight:600}}>{g.nm}</div><div style={{fontSize:11,color:"var(--tl)"}}>{g.ci} · Room {g.rm}</div></div>
+                  </div>
+                  <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                    <span className="tag" style={{background:g.rd>=80?"var(--ob)":g.rd>=50?"var(--gb)":"var(--cb)",color:g.rd>=80?"var(--olive)":g.rd>=50?"var(--gold)":"var(--coral)"}}>{g.rd}% READY</span>
+                    <span className="tag" style={{background:g.st==="in-stay"?"var(--ob)":"var(--sand)",color:g.st==="in-stay"?"var(--olive)":"#5C4A3A"}}>{g.st==="in-stay"?"IN STAY":g.rd===100?"COMPLETE":"PARTIAL"}</span>
+                  </div>
+                  <div className="bar"><div className="bar-f" style={{width:g.rd+"%",background:g.rd>=80?"var(--olive)":g.rd>=50?"var(--gold)":"var(--coral)"}}/></div>
+                </div>)}
+              </div>
+            </div>
+          )}
+
+          {/* ARRIVAL COMMAND */}
+          {view==="arr" && (
+            <div>
+              <h1 className="fd" style={{fontSize:30,fontWeight:600,margin:"0 0 22px"}}>Arrival Command</h1>
+              <div style={{display:"flex",gap:14,marginBottom:22,flexWrap:"wrap"}}>
+                <input value={srch} onChange={e=>sSr(e.target.value)} placeholder="Search guest, room, or status..." style={{flex:1,minWidth:220,border:"1px solid var(--bd)",borderRadius:10,padding:"11px 18px",fontFamily:"var(--fb)",fontSize:13,outline:"none"}}/>
+                <div style={{display:"flex",gap:2,background:"var(--sl)",borderRadius:8,padding:2}}>
+                  {["all","linked","unlinked"].map(f=><button key={f} onClick={()=>sF(f)} style={{padding:"8px 18px",borderRadius:6,border:"none",fontSize:11,fontWeight:700,background:flt===f?"var(--navy)":"transparent",color:flt===f?"#FFF":"var(--txt)",cursor:"pointer",textTransform:"uppercase"}}>{f}</button>)}
+                </div>
+              </div>
+              {fl.map(g=><div key={g.id} className="card card-h" style={{marginBottom:14,padding:20,cursor:"pointer",transition:"all .2s"}} onClick={()=>sS(g)}>
+                <div style={{display:"flex",alignItems:"center",gap:16}}>
+                  <div className="av" style={{width:50,height:50,fontSize:18,background:g.st==="in-stay"?"var(--olive)":"var(--coral)"}}>{g.ini}</div>
+                  <div style={{flex:1}}>
+                    <div className="fd" style={{fontSize:21,fontWeight:600}}>{g.nm}</div>
+                    <div style={{fontSize:12,color:"var(--tl)"}}>{g.ci} to {g.co} · Room {g.rm}</div>
+                  </div>
+                  <span className="tag" style={{background:g.st==="in-stay"?"var(--ob)":"var(--sand)",color:g.st==="in-stay"?"var(--olive)":"#5C4A3A"}}>{g.st==="in-stay"?"IN STAY":"UPCOMING"}</span>
+                  <span style={{fontSize:22,color:"var(--tl)"}}>→</span>
+                </div>
+                <div className="bar"><div className="bar-f" style={{width:g.rd+"%",background:g.rd>=80?"var(--olive)":g.rd>=50?"var(--gold)":"var(--coral)"}}/></div>
+              </div>)}
+            </div>
+          )}
+
+          {/* GUEST LIST */}
+          {view==="list" && (
+            <div>
+              <h1 className="fd" style={{fontSize:30,fontWeight:600,margin:"0 0 22px"}}>All Guests</h1>
+              <div style={{background:"#FFF",borderRadius:14,overflow:"hidden",border:"1px solid var(--bl)"}}>
+                <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr",padding:"13px 22px",background:"var(--sl)",fontSize:11,fontWeight:700,color:"var(--tl)",textTransform:"uppercase",letterSpacing:".08em"}}><span>Guest</span><span>Room</span><span>Dates</span><span>Status</span><span>Ready</span></div>
+                {GG.map(g=><div key={g.id} onClick={()=>sS(g)} style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr",padding:"15px 22px",borderBottom:"1px solid var(--bl)",cursor:"pointer",alignItems:"center",transition:"background .1s"}} onMouseEnter={e=>e.currentTarget.style.background="var(--ww)"} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                  <div style={{display:"flex",alignItems:"center",gap:10}}><div className="av" style={{width:34,height:34,fontSize:12,background:g.st==="in-stay"?"var(--olive)":"var(--coral)"}}>{g.ini}</div><span style={{fontWeight:600,fontSize:14}}>{g.nm}</span></div>
+                  <span style={{fontSize:13,color:"var(--tm)"}}>{g.rm}</span>
+                  <span style={{fontSize:12,color:"var(--tl)"}}>{g.ci}–{g.co}</span>
+                  <span className="tag" style={{background:g.st==="in-stay"?"var(--ob)":"var(--sand)",color:g.st==="in-stay"?"var(--olive)":"#5C4A3A"}}>{g.st}</span>
+                  <span className="tag" style={{background:g.rd>=80?"var(--ob)":g.rd>=50?"var(--gb)":"var(--cb)",color:g.rd>=80?"var(--olive)":g.rd>=50?"var(--gold)":"var(--coral)"}}>{g.rd}%</span>
+                </div>)}
+              </div>
+            </div>
+          )}
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+/* ═══ APP ═══ */
+function App() {
+  const[v,sV]=useState("guest");
+  const[lang,sL]=useState("en");
+  const[gs,sGS]=useState(0);
+
+  if (v==="guest") return (
+    <div style={{minHeight:"100vh"}}>
+      {gs>0 && gs<3 && (
+        <div style={{background:"#FFF",borderBottom:"1px solid var(--bl)",padding:"11px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:50}}>
+          <span className="fd" style={{fontSize:17,fontWeight:700,letterSpacing:".18em",color:"var(--navy)"}}>STAYO</span>
+          <div style={{display:"flex",gap:14,alignItems:"center"}}><LB lang={lang} sL={sL}/><button onClick={()=>sV("hotel")} className="btn btn-g">Hotel Dashboard →</button></div>
+        </div>
+      )}
+      {gs===0 && <ClaimPage onGo={()=>sGS(1)}/>}
+      {gs===1 && <Chat onPP={()=>sGS(2)}/>}
+      {gs===2 && <PassportPage onDone={()=>sV("hotel")}/>}
+    </div>
+  );
+
+  return <HotelDash onSw={()=>{sV("guest");sGS(0);}} lang={lang} sL={sL}/>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
